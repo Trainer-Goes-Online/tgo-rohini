@@ -1,0 +1,44 @@
+/* footer.css · scope .sm-foot · the source footer's band (#dfd9d4, ink #524442).
+   Loaded from the root layout because the footer is on every surface. */
+
+.sm-foot {
+  background: #dfd9d4;
+  padding: 35px 0 28px;
+  text-align: center;
+  color: #524442;
+  font-family: var(--fb);
+}
+.sm-foot .sm-foot-wrap { max-width: 1175px; margin: 0 auto; padding: 0 22px; }
+.sm-foot a { color: #524442; transition: color .2s; }
+.sm-foot a:hover { color: #7d1d26; }
+.sm-foot a:focus-visible { outline: 2px solid #7d1d26; outline-offset: 2px; }
+.sm-foot .sm-foot-bar { color: #524442; }
+
+.sm-foot .sm-foot-links { font-size: 13px; line-height: 1.8; }
+.sm-foot .sm-foot-links a { font-weight: 600; }
+
+.sm-foot .sm-foot-lines { margin: 4px 0 0; font-size: 13px; line-height: 1.8; }
+.sm-foot .sm-foot-entity { font-weight: 700; }
+.sm-foot .sm-foot-sep { margin: 0 9px; }
+
+.sm-foot .sm-foot-site { margin: 14px 0 0; font-size: 14px; line-height: 1.8; color: #513d3a; }
+.sm-foot .sm-foot-site a { color: #513d3a; }
+
+.sm-foot .sm-foot-social { display: flex; justify-content: center; gap: 10px; margin-top: 18px; }
+.sm-foot .sm-foot-social a {
+  display: flex; align-items: center; justify-content: center;
+  width: 40px; height: 40px; border-radius: 50%;
+  background: #b22222; color: #fff;
+  transition: background .3s;
+}
+.sm-foot .sm-foot-social a:hover { background: #990000; color: #fff; }
+.sm-foot .sm-foot-social svg { width: 18px; height: 18px; fill: currentColor; display: block; }
+
+.sm-foot .sm-foot-note { max-width: 760px; margin: 20px auto 0; font-size: 11.5px; line-height: 1.7; }
+.sm-foot .sm-foot-copy { margin: 14px 0 0; font-size: 12px; letter-spacing: .02em; }
+
+@media (max-width: 640px) {
+  .sm-foot { padding: 22px 0 24px; }
+  .sm-foot .sm-foot-lines { font-size: 12.5px; }
+  .sm-foot .sm-foot-site { font-size: 13px; }
+}

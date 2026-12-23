@@ -1,0 +1,118 @@
+/* ════════════════════════════════════════════════════════════════
+   ROINI-FUNNEL · globals.css
+   The THEME token block for the commerce surfaces (checkout, booking,
+   thank-you, policy pages, footer). The landing page carries its own
+   replica palette in app/_landing/landing.css.
+
+   THEME: the source page's own colours. Maroon #7D1D26 is the brand and
+   the action, wine #680405 and gold #D9C641 are the seat chip and the
+   strategy-call card, the dark band is the source footer's warm taupe
+   pushed to near-black. Change this block only.
+
+   Type: Plus Jakarta Sans throughout; headings 800/700, labels 600, body 400-500.
+   The next/font variables are set on <html> by app/layout.tsx.
+================================================================ */
+
+:root {
+  /* ---- SOURCE COLOURS ---- */
+  --nt-maroon: #7D1D26;   --nt-maroon-rgb: 125,29,38;
+  --nt-wine: #680405;
+  --nt-gold: #D9C641;     --nt-gold-rgb: 217,198,65;
+  --nt-ink: #1C1416;
+
+  /* ---- ACCENT ---- */
+  --brand: var(--nt-maroon);  --brand-rgb: var(--nt-maroon-rgb);
+  --brand-bright: var(--nt-gold);  --brand-bright-rgb: var(--nt-gold-rgb);
+  --brand-deep: var(--nt-wine);
+
+  /* ---- LIGHT NEUTRALS ---- */
+  --bg: #FFFFFF;
+  --bg-alt: #FAF6F0;
+  --card: #FFFFFF;
+  --ink: var(--nt-ink);  --ink-rgb: 28,20,22;
+  --ink-soft: #4B4547;
+  --muted: #77736D;
+  --border: #ECDADA;
+  --border-strong: #E3C9CC;
+
+  /* ---- DARK NEUTRALS ---- */
+  --bg-dark: #24191A;
+  --bg-dark-alt: #2E2021;
+  --bg-dark-elev: #3A2829;
+  --ink-dark: #FFFFFF;
+  --ink-dark-soft: #EDE4E1;
+  --muted-dark: #B9ABA8;
+  --border-dark: #3F2E2F;
+  --border-dark-strong: #5A4344;
+
+  /* ---- FUNCTIONAL ---- */
+  --success: #1F6B3A;
+  --danger: #C8283F;  --danger-rgb: 200,40,63;
+  --star: #D29A2C;
+  --gold: var(--nt-gold);
+
+  /* ---- TYPE ---- */
+  --fh: var(--font-jakarta), var(--font-jakarta-ext), 'Plus Jakarta Sans', system-ui, sans-serif;
+  --fb: var(--font-jakarta), var(--font-jakarta-ext), 'Plus Jakarta Sans', system-ui, sans-serif;
+  --fh-weight: 800;
+  --fh-weight-sub: 700;
+
+  /* ---- RADII ---- */
+  --r-sm: 8px; --r: 12px; --r-lg: 18px; --r-xl: 28px;
+
+  /* ---- ROLE ALIASES ---- */
+  --brand-soft: rgba(var(--brand-rgb), .10);
+  --brand-ring: rgba(var(--brand-rgb), .25);
+  --brand-fill: rgba(var(--brand-rgb), .06);
+  --brand-text: var(--nt-maroon);
+  --leaf: var(--brand);
+  --action: var(--nt-maroon);  --action-rgb: var(--nt-maroon-rgb);
+  --action-bright: #8F2530;
+  --action-deep: #651720;
+  --action-fill: rgba(var(--nt-maroon-rgb), .08);
+  --accent-word: var(--brand);
+  --accent-text-light: var(--nt-maroon);
+  --accent-text-dark: var(--nt-gold);
+  --announce-chip: var(--nt-gold);
+  --announce-chip-ink: var(--nt-wine);
+  --cta-ink: #FFFFFF;
+
+  /* ---- DERIVED ---- */
+  --grad-brand:     linear-gradient(135deg, var(--nt-wine), var(--nt-maroon));
+  --grad-cta:       linear-gradient(var(--nt-maroon), var(--nt-maroon));
+  --grad-urgency:   linear-gradient(135deg, var(--danger) 0%, #8E1C2C 100%);
+  --grad-guarantee: linear-gradient(135deg, var(--bg-dark-alt), var(--bg-dark-elev));
+  --hero-stage:     linear-gradient(180deg, #FFFFFF 0%, #FAF6F0 100%);
+  --glow-cta:       0 10px 24px rgba(var(--nt-maroon-rgb), .28);
+  --glow-cta-hover: 0 12px 28px rgba(var(--nt-maroon-rgb), .35);
+  --shadow-card:    0 8px 22px rgba(60,20,25,.08);
+  --shadow-card-hover: 0 12px 28px rgba(60,20,25,.14);
+  --inset-hi:       inset 0 1px 0 rgba(255,255,255,.18);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; padding: 0; }
+
+html, body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--fb);
+  line-height: 1.6;
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: var(--brand-text); text-decoration: none; }
+img { max-width: 100%; height: auto; display: block; }
+button { font-family: inherit; cursor: pointer; }
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
