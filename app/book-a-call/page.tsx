@@ -5,7 +5,7 @@
  *
  * The first page after a payment: it fires GA4's purchase keyed on the payment
  * id (Meta's Purchase is the webhook's), ViewContent on arrival, and Schedule
- * from Cal's bookingSuccessful callback before handing over to /thank-you.
+ * from Calendly's event_scheduled message before handing over to /thank-you.
  */
 
 import { Suspense, useEffect, useRef, useState } from 'react';
@@ -17,57 +17,30 @@ import { EMAIL_LABEL, LEGAL, PHONE_DIGITS } from '@/lib/legal';
 import { BOOKING_FAQS, WALK_AWAY } from '@/lib/offer';
 import { AlertIcon, CheckGlyph, SparkleGlyph, WhatsappIcon } from '@/components/shared/icons';
 import { trackPurchase, trackSchedule, trackViewItem } from '@/lib/track';
-import { CAL_LINK, PAY_KEY } from '@/lib/booking';
+import { CALENDLY_URL, PAY_KEY } from '@/lib/booking';
 
-const CAL_ORIGIN = 'https://app.cal.com';
-/** cal.com namespaces per event, so the namespace is the slug. */
-const CAL_NS = CAL_LINK.split('/')[1] ?? '';
-const CAL_URL = CAL_LINK ? `https://cal.com/${CAL_LINK}` : '';
+const CALENDLY_SRC = `${CALENDLY_URL}?embed_type=Inline&hide_gdpr_banner=1&primary_color=7D1D26&text_color=1C1416&background_color=ffffff`;
 
-type CalQueue = ((...args: unknown[]) => void) & {
-  loaded?: boolean;
-  ns?: Record<string, (...args: unknown[]) => void>;
-  q?: unknown[][];
-  config?: { forwardQueryParams?: boolean };
+const isCalendly = (origin: string) => {
+  try {
+    const h = new URL(origin).hostname;
+    return h === 'calendly.com' || h.endsWith('.calendly.com');
+  } catch {
+    return false;
+  }
 };
 
-/* Cal's own loader snippet. window.Cal is a queue straight away, so calls made
-   before the script lands are replayed when it does. */
-function loadCal(scriptSrc: string) {
-  const C = window as unknown as { Cal?: CalQueue; document: Document };
-  const p = (a: { q?: unknown[][] }, ar: unknown[]) => {
-    (a.q = a.q || []).push(ar);
-  };
-  const d = C.document;
-  C.Cal =
-    C.Cal ||
-    function (this: unknown, ...ar: unknown[]) {
-      const cal = C.Cal as CalQueue;
-      if (!cal.loaded) {
-        cal.ns = {};
-        cal.q = cal.q || [];
-        (d.head.appendChild(d.createElement('script')) as HTMLScriptElement).src = scriptSrc;
-        cal.loaded = true;
-      }
-      if (ar[0] === 'init') {
-        const api = function (...a: unknown[]) {
-          p(api as unknown as { q?: unknown[][] }, a);
-        } as unknown as ((...a: unknown[]) => void) & { q?: unknown[][] };
-        const namespace = ar[1];
-        api.q = api.q || [];
-        if (typeof namespace === 'string') {
-          cal.ns![namespace] = cal.ns![namespace] || (api as (...a: unknown[]) => void);
-          p(cal.ns![namespace] as unknown as { q?: unknown[][] }, ar);
-          p(cal as unknown as { q?: unknown[][] }, ['initNamespace', namespace]);
-        } else {
-          p(cal as unknown as { q?: unknown[][] }, ar);
-        }
-        return;
-      }
-      p(cal as unknown as { q?: unknown[][] }, ar);
-    };
-  return C.Cal as CalQueue;
-}
+/* Calendly has posted e.data as a JSON string in some embed versions. */
+const readEvent = (data: unknown): string => {
+  if (typeof data === 'string') {
+    try {
+      return String((JSON.parse(data) as { event?: string })?.event ?? '');
+    } catch {
+      return '';
+    }
+  }
+  return data && typeof data === 'object' ? String((data as { event?: string }).event ?? '') : '';
+};
 
 const RESCUE_WA_TEXT = encodeURIComponent(
   "Hi, I've paid for my consultation but none of the listed slots work for me. My details: Name: | Email: | Phone: | Preferred day and time:",
@@ -99,7 +72,7 @@ function BookACall() {
   /* GA4 value is always the fee: a hand-edited url cannot skew it. */
   const paidRupees = site.feeInr;
   const [state, setState] = useState<'loading' | 'ready' | 'failed' | 'unset'>(
-    CAL_LINK ? 'loading' : 'unset',
+    'loading',
   );
 
   const payRef = useRef(paymentId);
@@ -126,70 +99,29 @@ function BookACall() {
     }
   }, [paymentId]);
 
-  /* Cal's `inline` MOUNTS an embed; a second call stacks a second one on top
-     and the two fight. StrictMode runs this effect twice in development, so
-     the ref guards the boot, the callback reads refs, and deps stay empty. */
-  const calBooted = useRef(false);
   useEffect(() => {
-    if (!CAL_LINK) return;
-    let cancelled = false;
-    const started = Date.now();
-    const poll = window.setInterval(() => {
-      if (cancelled) return;
-      if (document.querySelector('#sm-cal iframe')) {
-        setState('ready');
-        window.clearInterval(poll);
-      } else if (Date.now() - started > 9000) {
-        setState('failed');
-        window.clearInterval(poll);
-      }
-    }, 300);
-
-    if (!calBooted.current) {
-      calBooted.current = true;
+    let handed = false;
+    const onMessage = (e: MessageEvent) => {
+      if (handed || !isCalendly(e.origin)) return;
+      if (readEvent(e.data) !== 'calendly.event_scheduled') return;
+      handed = true;
+      let id = payRef.current;
       try {
-        const Cal = loadCal(`${CAL_ORIGIN}/embed/embed.js`);
-        Cal('init', CAL_NS, { origin: CAL_ORIGIN });
-        Cal.config = Cal.config || {};
-        Cal.config.forwardQueryParams = true;
-        const ns = Cal.ns![CAL_NS];
-        ns('inline', {
-          elementOrSelector: '#sm-cal',
-          config: { layout: 'month_view', useSlotsViewOnSmallScreen: 'true' },
-          calLink: CAL_LINK,
-        });
-        const brand =
-          getComputedStyle(document.documentElement).getPropertyValue('--brand').trim() || '#7D1D26';
-        ns('ui', {
-          cssVarsPerTheme: { light: { 'cal-brand': brand }, dark: { 'cal-brand': brand } },
-          theme: 'light',
-          hideEventTypeDetails: false,
-          layout: 'month_view',
-        });
-        ns('on', {
-          action: 'bookingSuccessful',
-          callback: () => {
-            let id = payRef.current;
-            try {
-              id = id || sessionStorage.getItem(PAY_KEY) || '';
-            } catch {
-              /* private mode */
-            }
-            trackSchedule(id);
-            const q = id ? `?p=${encodeURIComponent(id)}&booked=1` : '?booked=1';
-            window.location.href = `/thank-you${q}`;
-          },
-        });
+        id = id || sessionStorage.getItem(PAY_KEY) || '';
       } catch {
-        if (!cancelled) setState('failed');
-        window.clearInterval(poll);
+        /* private mode */
       }
-    }
-
-    return () => {
-      cancelled = true;
-      window.clearInterval(poll);
+      trackSchedule(id);
+      const q = id ? `?p=${encodeURIComponent(id)}&booked=1` : '?booked=1';
+      window.location.href = `/thank-you${q}`;
     };
+    window.addEventListener('message', onMessage);
+    return () => window.removeEventListener('message', onMessage);
+  }, []);
+
+  useEffect(() => {
+    const t = window.setTimeout(() => setState((s) => (s === 'ready' ? s : 'failed')), 12000);
+    return () => window.clearTimeout(t);
   }, []);
 
   return (
@@ -258,13 +190,19 @@ function BookACall() {
                       : 'Loading the calendar.'}
                 </p>
               )}
-              <div className="bk-cal" id="sm-cal" />
+              <div className="bk-cal" id="sm-cal">
+                <iframe
+                  src={CALENDLY_SRC}
+                  title="Book your consultation"
+                  onLoad={() => setState('ready')}
+                />
+              </div>
             </div>
 
-            {CAL_URL ? (
+            {CALENDLY_URL ? (
               <p className="bk-direct">
                 Calendar not showing?{' '}
-                <a href={CAL_URL} target="_blank" rel="noopener noreferrer">
+                <a href={CALENDLY_URL} target="_blank" rel="noopener noreferrer">
                   Open the booking page directly
                 </a>
                 .

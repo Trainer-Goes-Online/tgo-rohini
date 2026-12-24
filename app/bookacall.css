@@ -92,12 +92,16 @@
   background: var(--card, #fff);
   border: 1px solid var(--border);
   border-radius: var(--r);
+  overflow: hidden;
 }
-/* Cal sizes its own height: a fixed box leaves dead space under the month view
-   and clips the questions step. min-height holds only while it is loading. */
-.sm-book .bk-cal { width: 100%; height: auto; }
-.sm-book .bk-cal-inset:not(.ready) .bk-cal { min-height: 560px; }
-.sm-book .bk-cal iframe { width: 100%; border: 0; display: block; }
+.sm-book .bk-cal { position: relative; width: 100%; height: 820px; }
+.sm-book .bk-cal iframe {
+  position: relative; z-index: 2;
+  width: 100%; height: 100%; border: 0; display: block; background: #fff;
+}
+@media (max-width: 760px) {
+  .sm-book .bk-cal { height: 1020px; }
+}
 
 @media (min-width: 1080px) {
   .sm-book .bk-wide {
