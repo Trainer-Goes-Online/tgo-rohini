@@ -24,6 +24,7 @@ import {
   START_WITH,
 } from '@/lib/offer';
 import { CheckIcon, SealCheckIcon } from '@/components/shared/icons';
+import { VideoGrid } from './VideoGrid';
 
 export default function ThankYouPage() {
   return (
@@ -69,6 +70,18 @@ function ThankYou() {
               {START_DURATION ? ` · ${START_DURATION}` : ''}
             </li>
           </ul>
+        </div>
+      </section>
+
+      <section className="ty-sec ty-tint">
+        <div className="ty-wrap">
+          <h2 className="ty-h2">
+            Watch <em>Before Your Call</em>
+          </h2>
+          <p className="ty-sub">
+            Short videos from Dr. Rohini Patil to help you get the most from your call.
+          </p>
+          <VideoGrid />
         </div>
       </section>
 
