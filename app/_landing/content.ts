@@ -31,7 +31,7 @@ export const HERO = {
   chips: ['Type 2 diabetes', 'Prediabetes', 'Insulin resistance', 'Belly fat', 'Sugar cravings'],
   stats: [
     { strong: '6000+', small: 'Happy Clients' },
-    { strong: '850k+', small: 'Social Community' },
+    { strong: '10L+', small: 'Social Community' },
     { strong: 'Amazon', small: 'Bestseller' },
   ],
   name: 'Dr. Rohini Patil',
